@@ -1,0 +1,16 @@
+ID,Escenario,Resultado Esperado,Datos Prueba,HTTP Status,Tiempo(s),OK,Notas
+TC-T01,Path feliz: transferencia exitosa dentro de límites,"200 OK, débito origen, crédito destino, notificación al cliente",origen:1001(saldo100000);destino:2001;monto:30000,404,2.058,False,Expected HTTP 200 but got 404
+TC-T02,Exceder límite diario,429/400 'Límite diario excedido'; no débito,origen:1002(saldo100000);previoHoy:30000;monto:25001,404,2.009,False,Expected HTTP 429 but got 404
+TC-T03,Exceder límite mensual,429/400 'Límite mensual excedido'; no débito,origen:1003;previoMes:4900000;monto:200001,404,2.008,False,Expected HTTP 429 but got 404
+TC-T04,Saldo insuficiente,402/400 'Saldo insuficiente'; no débito,origen:1004(saldo10000);destino:2004;monto:20000,404,2.007,False,Expected HTTP 402 but got 404
+TC-T05,Token OTP inválido para montos altos,401/400 'OTP inválido'; no débito,origen:1005(saldo5000000);destino:2005;monto:1200000;otp:000000,404,2.029,False,Expected HTTP 401 but got 404
+TC-T06,Transferencia en horario de mantenimiento,503/423 'Mantenimiento'; operación rechazada o en cola,origen:1006;destino:2006;monto:1000;hora:01:30,404,2.011,False,Expected HTTP 503 but got 404
+TC-T07,Cuenta destino inválida o inexistente,404/400 'Cuenta destino no encontrada'; no débito,origen:1007;destino:99999999(no existe);monto:1000,404,2.008,True,"{""detail"":""Not Found""}"
+TC-T08,Edge: transferencia $0.01 (mínimo),"200 OK o 400 si mínimo no permitido; si OK, débito correcto",origen:1008;destino:2008;monto:0.01,404,2.01,False,Expected HTTP 200 but got 404
+TC-T09,Edge: monto negativo,422/400 'Monto inválido'; no débito,origen:1009;destino:2009;monto:-100,404,2.016,False,Expected HTTP 422 but got 404
+TC-T10,Edge: decimales excesivos,400/422 o truncamiento a 2 decimales; comportamiento definido,origen:1010;destino:2010;monto:100.1234,404,2.008,False,Expected HTTP 400 but got 404
+TC-T11,Concurrencia: 2 transferencias simultáneas agotando saldo,"Una transferencia OK (debita 30k), la otra falla por saldo insuficiente; no doble gasto",origen:1011(saldo50000);destinoA:2011(30000);destinoB:2012(30000),404,2.019,True,Concurrent results: r1=404 r2=404
+TC-T12,Validación: cuentas bloqueadas,403/423 'Cuenta bloqueada'; no débito; registro de auditoría,origen:1012(bloqueada);destino:2013;monto:1000,404,2.014,False,Expected HTTP 403 but got 404
+TC-T13,Validación: cuenta origen == destino,400 'Origen y destino iguales'; no operación realizada,origen/destino:1014;monto:1000,404,2.012,False,Expected HTTP 400 but got 404
+TC-T14,Latencia/Timeout de core bancario,origen:1015;destino:2015;monto:1000;core timeout sim,,404,2.007,True,Status 404
+TC-T15,Reversión por fallo post-debito (idempotencia),Estado final: operación revertida y ambos saldos consistentes; registro de incidencia,origen:1016;destino:2016;monto:50000;simulate credit failure,404,2.025,True,Status 404
